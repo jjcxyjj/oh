@@ -1,6 +1,6 @@
 #!/bin/zsh
 set -e
-cd "$(dirname "$0")/output/OfflineAudioDemo"
+cd "$(dirname "$0")/OfflineAudioDemo"
 export DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk
 export PATH=/Applications/DevEco-Studio.app/Contents/tools/node/bin:$PATH
 /Applications/DevEco-Studio.app/Contents/tools/ohpm/bin/ohpm install

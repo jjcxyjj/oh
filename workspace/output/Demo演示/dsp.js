@@ -94,17 +94,65 @@
     }
     return out;
   }
-  async function run({a,b,mode,preset,gainA,gainB},log=()=>{}) {
-    if(!a || !['eq','separate','mix','cascade','remix'].includes(mode)) throw Error('任务或输入无效');
+  // 以开头 0.4 秒的纯底噪建模，按声道估计噪声功率谱，再做软掩码和重叠相加。
+  async function denoise(source, strength) {
+    if (source.duration < 0.5) throw Error('降噪至少需要 0.5 秒音频，开头 0.4 秒应只有底噪');
+    const size = 1024, hop = 256, bins = size / 2 + 1;
+    const window = Float64Array.from({length:size}, (_,i) => Math.sin(Math.PI * (i+0.5) / size));
+    const output = makeBuffer(source.length);
+    for (let ch = 0; ch < 2; ch++) {
+      const input = source.getChannelData(ch), dest = output.getChannelData(ch);
+      const real = new Float64Array(size), imag = new Float64Array(size);
+      const noise = new Float64Array(bins), weights = new Float32Array(input.length);
+      function analyze(start) {
+        for (let i=0; i<size; i++) real[i] = (input[start+i] || 0) * window[i];
+        imag.fill(0); fft(real, imag);
+      }
+      let frames = 0;
+      for (let pos=0; pos+size<=0.4*RATE; pos+=hop) {
+        analyze(pos); frames++;
+        for (let k=0; k<bins; k++) noise[k] += real[k]**2 + imag[k]**2;
+      }
+      for (let k=0;k<bins;k++) noise[k] /= frames;
+      let frame=0;
+      for (let pos=hop-size; pos<input.length; pos+=hop) {
+        analyze(pos);
+        for (let k=0; k<size; k++) {
+          const power=real[k]**2 + imag[k]**2;
+          const gain=Math.max(0.10, 1-strength*noise[Math.min(k,size-k)]/(power+1e-16));
+          real[k]*=gain; imag[k]*=gain;
+        }
+        fft(real, imag, true);
+        for (let i=Math.max(0,-pos); i<Math.min(size,input.length-pos); i++) {
+          dest[pos+i] += real[i]*window[i]; weights[pos+i] += window[i]**2;
+        }
+        if (++frame%128===0) await pause();
+      }
+      for (let i=0;i<dest.length;i++) dest[i]/=weights[i];
+    }
+    return output;
+  }
+
+  async function run({a,b,mode,preset,gainA,gainB,strength=1.5,width=0.65,cascadeEq=true},log=()=>{}) {
+    if(!a || !['eq','separate','mix','cascade','remix','denoise','field'].includes(mode)) throw Error('任务或输入无效');
     if(!Number.isInteger(preset)||preset<0||preset>2) throw Error('EQ 预设无效');
     if(![gainA,gainB].every(x=>Number.isFinite(x)&&x>=0&&x<=1)) throw Error('增益必须在 0–1 之间');
     if((mode==='mix'||mode==='cascade')&&!b) throw Error('请先导入素材 B');
     if(a.duration>120 || (b && b.duration>120)) throw Error('输入不能超过 120 秒');
+    if(mode==='denoise') {
+      if(!Number.isFinite(strength)||strength<0||strength>3) throw Error('无效降噪强度');
+      log('开头 0.4 秒估计噪声频谱 → 逐帧频谱抑制 → 重叠相加');
+      return [{name:'降噪结果',buffer:await denoise(a,strength)}];
+    }
+    if(mode==='field') {
+      if(!Number.isFinite(width)||width<0||width>2) throw Error('无效声场宽度');
+      return [{name:'声场结果',buffer:soundField(a,width)}];
+    }
     if(mode==='eq') {log('输入 A → 10 段 EQ → 输出');return [{name:'EQ 处理结果',buffer:await equalize(a,preset)}];}
     if(mode==='mix') {log('输入 A × 增益 + 输入 B × 增益 → 输出');return [{name:'双素材混音',buffer:mix(a,b,gainA,gainB)}];}
     if(mode==='cascade') {
-      log('第 1 级：输入 A → EQ');const eq=await equalize(a,preset);
-      log('第 2 级：EQ → Mid/Side 声场');const field=soundField(eq);
+      log(cascadeEq?'A 经 EQ 后进入声场':'A 直接进入声场（官网连线）');
+      const field=soundField(cascadeEq ? await equalize(a,preset) : a);
       log('第 3 级：声场结果 + 输入 B → 混音');return [{name:'级联混音结果',buffer:mix(field,b,gainA,gainB)}];
     }
     log('第 1 阶段：STFT → 中置频谱掩码 → 两路逆变换');
@@ -130,12 +178,12 @@
     return new Blob([bytes],{type:'audio/wav'});
   }
   function stats(buffer) {
-    let peak=0,clipped=0,hash=2166136261;
+    let energy=0,peak=0,clipped=0,hash=2166136261;
     for(let ch=0;ch<2;ch++) for(const value of buffer.getChannelData(ch)) {
-      peak=Math.max(peak,Math.abs(value));if(Math.abs(value)>1)clipped++;
+      energy+=value*value;peak=Math.max(peak,Math.abs(value));if(Math.abs(value)>1)clipped++;
       hash=Math.imul(hash^Math.round(value*32768),16777619);
     }
-    return {peak,clipped,fingerprint:(hash>>>0).toString(16).padStart(8,'0')};
+    return {rms:Math.sqrt(energy/(2*buffer.length)),peak,clipped,fingerprint:(hash>>>0).toString(16).padStart(8,'0')};
   }
   global.AudioLab={RATE,makeBuffer,fft,separate,equalize,soundField,mix,run,wav,stats};
 })(globalThis);

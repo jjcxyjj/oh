@@ -1,0 +1,178 @@
+{
+  "browser": "158.0.8127.89",
+  "rows": [
+    {
+      "mode": "eq",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "EQ 处理结果",
+          "rms": 0.1162917983070809,
+          "peak": 0.620908260345459,
+          "clipped": 0,
+          "fingerprint": "2f21a013",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 2f21a013 · 峰值 0.621 · RMS 输入 A -18.2 / 输出 -18.7 dBFS"
+      ]
+    },
+    {
+      "mode": "separate",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "估计人声（中置成分）",
+          "rms": 0.09931467182049193,
+          "peak": 0.3677389621734619,
+          "clipped": 0,
+          "fingerprint": "c5839a39",
+          "frames": 192000,
+          "bytes": 768044
+        },
+        {
+          "name": "残余伴奏",
+          "rms": 0.07144861267224019,
+          "peak": 0.2670278251171112,
+          "clipped": 0,
+          "fingerprint": "d444fbc7",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 c5839a39 · 峰值 0.368 · RMS 输入 A -18.2 / 输出 -20.1 dBFS · 对合成中置真值 SNR 24.6 dB",
+        "4.00 秒 · PCM 指纹 d444fbc7 · 峰值 0.267 · RMS 输入 A -18.2 / 输出 -22.9 dBFS"
+      ]
+    },
+    {
+      "mode": "mix",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "双素材混音",
+          "rms": 0.08736342162309602,
+          "peak": 0.4797073304653168,
+          "clipped": 0,
+          "fingerprint": "65877fd0",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 65877fd0 · 峰值 0.480 · RMS 输入 A -18.2 / 输出 -21.2 dBFS"
+      ]
+    },
+    {
+      "mode": "cascade",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "级联混音结果",
+          "rms": 0.0700503764445363,
+          "peak": 0.4115871787071228,
+          "clipped": 0,
+          "fingerprint": "d4a4ca0e",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 d4a4ca0e · 峰值 0.412 · RMS 输入 A -18.2 / 输出 -23.1 dBFS"
+      ]
+    },
+    {
+      "mode": "remix",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "估计人声（中置成分）",
+          "rms": 0.09931467182049193,
+          "peak": 0.3677389621734619,
+          "clipped": 0,
+          "fingerprint": "c5839a39",
+          "frames": 192000,
+          "bytes": 768044
+        },
+        {
+          "name": "残余伴奏",
+          "rms": 0.07144861267224019,
+          "peak": 0.2670278251171112,
+          "clipped": 0,
+          "fingerprint": "d444fbc7",
+          "frames": 192000,
+          "bytes": 768044
+        },
+        {
+          "name": "分离后重新混音",
+          "rms": 0.05900344976340191,
+          "peak": 0.30649393796920776,
+          "clipped": 0,
+          "fingerprint": "e84b4f78",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 c5839a39 · 峰值 0.368 · RMS 输入 A -18.2 / 输出 -20.1 dBFS · 对合成中置真值 SNR 24.6 dB",
+        "4.00 秒 · PCM 指纹 d444fbc7 · 峰值 0.267 · RMS 输入 A -18.2 / 输出 -22.9 dBFS",
+        "4.00 秒 · PCM 指纹 e84b4f78 · 峰值 0.306 · RMS 输入 A -18.2 / 输出 -24.6 dBFS"
+      ]
+    },
+    {
+      "mode": "denoise",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "降噪结果",
+          "rms": 0.11809311589176197,
+          "peak": 0.580240786075592,
+          "clipped": 0,
+          "fingerprint": "0ff30737",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 0ff30737 · 峰值 0.580 · RMS 输入 A -18.2 / 输出 -18.6 dBFS · 对干净参考 SNR 10.6 → 19.9 dB"
+      ]
+    },
+    {
+      "mode": "field",
+      "input": "55aa5d67",
+      "outputs": [
+        {
+          "name": "声场结果",
+          "rms": 0.11142405449504705,
+          "peak": 0.5429816842079163,
+          "clipped": 0,
+          "fingerprint": "155f9fc7",
+          "frames": 192000,
+          "bytes": 768044
+        }
+      ],
+      "measurement": [
+        "4.00 秒 · PCM 指纹 155f9fc7 · 峰值 0.543 · RMS 输入 A -18.2 / 输出 -19.1 dBFS"
+      ]
+    }
+  ],
+  "checks": {
+    "separationSumError": 2.9802322387695312e-08,
+    "zeroDenoiseError": 1.1920928955078125e-07,
+    "unityFieldError": 0
+  },
+  "conditions": {
+    "seed": 20261202,
+    "sampleRateHz": 48000,
+    "channels": 2,
+    "seconds": 4,
+    "eq": "人声清晰",
+    "gainA": 0.7,
+    "gainB": 0.3,
+    "width": 0.65,
+    "denoiseStrength": 1.5,
+    "cascadeEq": true
+  }
+}
